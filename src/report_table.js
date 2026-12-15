@@ -125,7 +125,7 @@ const buildReportTable = async function (
           // if a headercell is a merged cell, can't tell which column its associated with
           var xPosition = parseFloat(event.x);
           var yPosition = parseFloat(event.y);
-          var label = source.column.getHeaderCellLabelByType('field');
+          var label = source.column?.getHeaderCellLabelByType?.('field');
 
           d3.select(element)
             .select('#tooltip')
