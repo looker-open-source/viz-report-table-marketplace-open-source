@@ -589,7 +589,7 @@ describe('report_table visualization plugin', () => {
       }
     });
 
-    test('clears header tooltip cleanly when a header cell label is empty or nullish', async () => {
+    test('clears and hides header tooltip cleanly when a header cell label is empty or nullish', async () => {
       const queryResponse = {
         fields: {
           pivots: [],
@@ -617,6 +617,14 @@ describe('report_table visualization plugin', () => {
           'products.name': {value: '', rendered: ''},
           'orders.count': {value: 2, rendered: '2'},
         },
+        {
+          'products.name': {value: null, rendered: null},
+          'orders.count': {value: 3, rendered: '3'},
+        },
+        {
+          'products.name': {value: 0, rendered: '0'},
+          'orders.count': {value: 4, rendered: '4'},
+        },
       ];
 
       await vizPlugin.updateAsync(
@@ -631,20 +639,89 @@ describe('report_table visualization plugin', () => {
       const headers = Array.from(element.querySelectorAll('#reportTable thead th'));
       const firstHeader = headers.find(th => th.textContent === 'First');
       const emptyHeader = headers.find(th => th.textContent === '');
+      const nullSymbolHeader = headers.find(th => th.textContent === '∅');
+      const zeroHeader = headers.find(th => th.textContent === '0');
       expect(firstHeader).toBeDefined();
       expect(emptyHeader).toBeDefined();
+      expect(nullSymbolHeader).toBeDefined();
+      expect(zeroHeader).toBeDefined();
+
+      const tooltip = element.querySelector('#tooltip');
 
       firstHeader.dispatchEvent(
         new MouseEvent('mouseover', {bubbles: true, clientX: 10, clientY: 10})
       );
-      const tooltip = element.querySelector('#tooltip');
+      expect(tooltip.classList.contains('hidden')).toBe(false);
       expect(tooltip.textContent).toBe('First');
 
+      // Empty string label clears text and keeps tooltip hidden
       emptyHeader.dispatchEvent(
         new MouseEvent('mouseover', {bubbles: true, clientX: 20, clientY: 20})
       );
       expect(tooltip.textContent).toBe('');
+      expect(tooltip.classList.contains('hidden')).toBe(true);
       expect(tooltip.children.length).toBe(0);
+
+      // Looker null cell renders the null symbol cleanly
+      nullSymbolHeader.dispatchEvent(
+        new MouseEvent('mouseover', {bubbles: true, clientX: 25, clientY: 25})
+      );
+      expect(tooltip.textContent).toBe('∅');
+      expect(tooltip.classList.contains('hidden')).toBe(false);
+
+      // Numeric 0 label stays visible
+      zeroHeader.dispatchEvent(
+        new MouseEvent('mouseover', {bubbles: true, clientX: 30, clientY: 30})
+      );
+      expect(tooltip.textContent).toBe('0');
+      expect(tooltip.classList.contains('hidden')).toBe(false);
+
+      // Explicit null and undefined HeaderCell.label values clear and hide tooltip
+      for (const nullishLabel of [null, undefined]) {
+        firstHeader.dispatchEvent(
+          new MouseEvent('mouseover', {bubbles: true, clientX: 10, clientY: 10})
+        );
+        expect(tooltip.classList.contains('hidden')).toBe(false);
+
+        emptyHeader.__data__.label = nullishLabel;
+        emptyHeader.dispatchEvent(
+          new MouseEvent('mouseover', {bubbles: true, clientX: 20, clientY: 20})
+        );
+        expect(tooltip.textContent).toBe('');
+        expect(tooltip.classList.contains('hidden')).toBe(true);
+        expect(tooltip.children.length).toBe(0);
+      }
+
+      // Drag start with nullish header label clears and hides tooltip
+      firstHeader.dispatchEvent(
+        new MouseEvent('mouseover', {bubbles: true, clientX: 10, clientY: 10})
+      );
+      expect(tooltip.classList.contains('hidden')).toBe(false);
+
+      const originalGetter = emptyHeader.__data__.column.getHeaderCellLabelByType;
+      emptyHeader.__data__.column.getHeaderCellLabelByType = () => undefined;
+      document.body.appendChild(element);
+      try {
+        emptyHeader.dispatchEvent(
+          new MouseEvent('mousedown', {
+            bubbles: true,
+            button: 0,
+            view: window,
+            clientX: 20,
+            clientY: 20,
+          })
+        );
+        expect(tooltip.textContent).toBe('');
+        expect(tooltip.classList.contains('hidden')).toBe(true);
+        expect(tooltip.children.length).toBe(0);
+
+        window.dispatchEvent(
+          new MouseEvent('mouseup', {bubbles: true, view: window})
+        );
+      } finally {
+        emptyHeader.__data__.column.getHeaderCellLabelByType = originalGetter;
+        element.remove();
+      }
     });
   });
 });

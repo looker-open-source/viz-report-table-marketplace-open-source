@@ -125,15 +125,17 @@ const buildReportTable = async function (
           // if a headercell is a merged cell, can't tell which column its associated with
           var xPosition = parseFloat(event.x);
           var yPosition = parseFloat(event.y);
-          var label = source.column?.getHeaderCellLabelByType?.('field');
+          var labelText = String(
+            source.column?.getHeaderCellLabelByType?.('field') ?? ''
+          );
 
           d3.select(element)
             .select('#tooltip')
             .style('left', xPosition + 'px')
             .style('top', yPosition + 'px')
-            .text(label ?? '');
+            .text(labelText);
 
-          d3.select(element).select('#tooltip').classed('hidden', false);
+          d3.select(element).select('#tooltip').classed('hidden', !labelText);
         }
       })
       .on('drag', (event, source) => {
@@ -247,12 +249,13 @@ const buildReportTable = async function (
       .attr('draggable', true)
       .call(drag)
       .on('mouseover', (event, cell) => {
+        var labelText = String(cell.label ?? '');
         d3.select(element)
           .select('#tooltip')
           .style('left', event.x + 'px')
           .style('top', event.y + 'px')
-          .text(cell.label ?? '');
-        d3.select(element).select('#tooltip').classed('hidden', false);
+          .text(labelText);
+        d3.select(element).select('#tooltip').classed('hidden', !labelText);
         return (dropTarget = cell);
       })
       .on('mouseout', (event, cell) => {
