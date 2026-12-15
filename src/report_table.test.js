@@ -457,4 +457,194 @@ describe('report_table visualization plugin', () => {
       expect(parseInt(transposedCol.style.width, 10)).toBeGreaterThan(25);
     });
   });
+
+  describe('header tooltip text rendering', () => {
+    test('renders transposed header dimension values as plain text on mouseover', async () => {
+      const markupValue = '<b>Widget</b> & "Item"';
+      const queryResponse = {
+        fields: {
+          pivots: [],
+          dimension_like: [
+            {name: 'products.name', label: 'Product Name', type: 'string'},
+          ],
+          measure_like: [
+            {
+              name: 'orders.count',
+              label: 'Order Count',
+              type: 'number',
+              is_numeric: true,
+            },
+          ],
+        },
+        sorts: [],
+        pivots: [],
+      };
+      const data = [
+        {
+          'products.name': {value: markupValue, rendered: markupValue},
+          'orders.count': {value: 42, rendered: '42'},
+        },
+      ];
+
+      await vizPlugin.updateAsync(
+        data,
+        element,
+        {theme: 'traditional', transposeTable: true},
+        queryResponse,
+        {},
+        mockDone
+      );
+
+      const headers = Array.from(element.querySelectorAll('#reportTable thead th'));
+      const transposedHeader = headers.find(
+        th => th.textContent === markupValue
+      );
+      expect(transposedHeader).toBeDefined();
+
+      transposedHeader.dispatchEvent(
+        new MouseEvent('mouseover', {bubbles: true, clientX: 20, clientY: 30})
+      );
+
+      const tooltip = element.querySelector('#tooltip');
+      expect(tooltip.classList.contains('hidden')).toBe(false);
+      expect(tooltip.textContent).toBe(markupValue);
+      expect(tooltip.children.length).toBe(0);
+    });
+
+    test('renders column header labels as plain text on hover and drag start', async () => {
+      const markupLabel = '<i>Region</i> & <Area>';
+      const queryResponse = {
+        fields: {
+          pivots: [],
+          dimension_like: [
+            {name: 'users.region', label: markupLabel, type: 'string'},
+          ],
+          measure_like: [
+            {
+              name: 'orders.count',
+              label: 'Count',
+              type: 'number',
+              is_numeric: true,
+            },
+          ],
+        },
+        sorts: [],
+        pivots: [],
+      };
+      const data = [
+        {
+          'users.region': {value: 'West', rendered: 'West'},
+          'orders.count': {value: 10, rendered: '10'},
+        },
+      ];
+
+      await vizPlugin.updateAsync(
+        data,
+        element,
+        {theme: 'traditional'},
+        queryResponse,
+        {},
+        mockDone
+      );
+
+      const headers = Array.from(element.querySelectorAll('#reportTable thead th'));
+      const regionHeader = headers.find(th => th.textContent === markupLabel);
+      expect(regionHeader).toBeDefined();
+
+      regionHeader.dispatchEvent(
+        new MouseEvent('mouseover', {bubbles: true, clientX: 15, clientY: 25})
+      );
+
+      const tooltip = element.querySelector('#tooltip');
+      expect(tooltip.classList.contains('hidden')).toBe(false);
+      expect(tooltip.textContent).toBe(markupLabel);
+      expect(tooltip.children.length).toBe(0);
+
+      regionHeader.dispatchEvent(
+        new MouseEvent('mouseout', {bubbles: true})
+      );
+      expect(tooltip.classList.contains('hidden')).toBe(true);
+
+      document.body.appendChild(element);
+      try {
+        regionHeader.dispatchEvent(
+          new MouseEvent('mousedown', {
+            bubbles: true,
+            button: 0,
+            view: window,
+            clientX: 15,
+            clientY: 25,
+          })
+        );
+        expect(tooltip.classList.contains('hidden')).toBe(false);
+        expect(tooltip.textContent).toBe(markupLabel);
+        expect(tooltip.children.length).toBe(0);
+
+        window.dispatchEvent(
+          new MouseEvent('mouseup', {bubbles: true, view: window})
+        );
+        expect(tooltip.classList.contains('hidden')).toBe(true);
+      } finally {
+        element.remove();
+      }
+    });
+
+    test('clears header tooltip cleanly when a header cell label is empty or nullish', async () => {
+      const queryResponse = {
+        fields: {
+          pivots: [],
+          dimension_like: [
+            {name: 'products.name', label: 'Product Name', type: 'string'},
+          ],
+          measure_like: [
+            {
+              name: 'orders.count',
+              label: 'Order Count',
+              type: 'number',
+              is_numeric: true,
+            },
+          ],
+        },
+        sorts: [],
+        pivots: [],
+      };
+      const data = [
+        {
+          'products.name': {value: 'First', rendered: 'First'},
+          'orders.count': {value: 1, rendered: '1'},
+        },
+        {
+          'products.name': {value: '', rendered: ''},
+          'orders.count': {value: 2, rendered: '2'},
+        },
+      ];
+
+      await vizPlugin.updateAsync(
+        data,
+        element,
+        {theme: 'traditional', transposeTable: true},
+        queryResponse,
+        {},
+        mockDone
+      );
+
+      const headers = Array.from(element.querySelectorAll('#reportTable thead th'));
+      const firstHeader = headers.find(th => th.textContent === 'First');
+      const emptyHeader = headers.find(th => th.textContent === '');
+      expect(firstHeader).toBeDefined();
+      expect(emptyHeader).toBeDefined();
+
+      firstHeader.dispatchEvent(
+        new MouseEvent('mouseover', {bubbles: true, clientX: 10, clientY: 10})
+      );
+      const tooltip = element.querySelector('#tooltip');
+      expect(tooltip.textContent).toBe('First');
+
+      emptyHeader.dispatchEvent(
+        new MouseEvent('mouseover', {bubbles: true, clientX: 20, clientY: 20})
+      );
+      expect(tooltip.textContent).toBe('');
+      expect(tooltip.children.length).toBe(0);
+    });
+  });
 });

@@ -125,13 +125,13 @@ const buildReportTable = async function (
           // if a headercell is a merged cell, can't tell which column its associated with
           var xPosition = parseFloat(event.x);
           var yPosition = parseFloat(event.y);
-          var html = source.column.getHeaderCellLabelByType('field');
+          var label = source.column.getHeaderCellLabelByType('field');
 
           d3.select(element)
             .select('#tooltip')
             .style('left', xPosition + 'px')
             .style('top', yPosition + 'px')
-            .html(html);
+            .text(label ?? '');
 
           d3.select(element).select('#tooltip').classed('hidden', false);
         }
@@ -251,7 +251,7 @@ const buildReportTable = async function (
           .select('#tooltip')
           .style('left', event.x + 'px')
           .style('top', event.y + 'px')
-          .html(cell.label);
+          .text(cell.label ?? '');
         d3.select(element).select('#tooltip').classed('hidden', false);
         return (dropTarget = cell);
       })
