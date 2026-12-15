@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.8](https://github.com/looker-open-source/viz-report-table-marketplace-open-source/compare/v1.1.7...v1.1.8) (2026-12-15)
+
+
+### Bug Fixes
+
+* standardize column header tooltip rendering ([#109](https://github.com/looker-open-source/viz-report-table-marketplace-open-source/issues/109)) ([a25dc39](https://github.com/looker-open-source/viz-report-table-marketplace-open-source/commit/a25dc39bdc5272bc2e8a7978b5742ee2602e87e7))
+
 ## [1.1.7](https://github.com/looker-open-source/viz-report-table-marketplace-open-source/compare/v1.1.6...v1.1.7) (2026-11-04)
 
 
