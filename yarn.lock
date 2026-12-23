@@ -1837,10 +1837,6 @@ css-loader@^7.1.5:
     postcss-value-parser "^4.2.0"
     semver "^7.6.3"
 
-cssesc@^3.0.0:
-  version "3.0.0"
-  resolved "http://airlock-proxy.uplink.goog:999/npm/artifact-foundry-prod/ah-3p-staging-npm/cssesc/-/cssesc-3.0.0.tgz"
-
 cssstyle@^4.2.1:
   version "4.6.0"
   resolved "http://airlock-proxy.uplink.goog:999/npm/artifact-foundry-prod/ah-3p-staging-npm/cssstyle/-/cssstyle-4.6.0.tgz"
@@ -3388,10 +3384,9 @@ postcss-modules-values@^4.0.0:
     icss-utils "^5.0.0"
 
 postcss-selector-parser@^7.0.0:
-  version "7.1.6"
-  resolved "http://airlock-proxy.uplink.goog:999/npm/artifact-foundry-prod/ah-3p-staging-npm/postcss-selector-parser/-/postcss-selector-parser-7.1.6.tgz"
+  version "7.2.1"
+  resolved "https://registry.yarnpkg.com/postcss-selector-parser/-/postcss-selector-parser-7.2.1.tgz#7d53306479cfe1f40117f80aa6331e31667bc845"
   dependencies:
-    cssesc "^3.0.0"
     util-deprecate "^1.0.2"
 
 postcss-value-parser@^4.1.0, postcss-value-parser@^4.2.0:
